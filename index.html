@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Special — A Tree For Your Gifts</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: radial-gradient(ellipse at top, #123524 0%, #0a1f16 55%, #05120c 100%);
+    color: #f3ead8; min-height: 100vh; overflow-x: hidden;
+  }
+  .snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+  .flake { position: absolute; top: -10px; color: #fff; opacity: .8; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  main { position: relative; z-index: 2; max-width: 760px; margin: 0 auto; padding: 40px 20px 80px; text-align: center; }
+  h1 { font-size: clamp(2rem, 6vw, 3.2rem); color: #f6c453; letter-spacing: .02em; }
+  .sub { margin-top: 10px; font-size: 1.1rem; color: #d8cdb4; }
+  .countdown { margin: 18px auto 0; display: inline-block; padding: 8px 18px; border: 1px solid #f6c45366; border-radius: 999px; color: #f6c453; }
+  .tree-wrap { margin: 30px auto 0; width: min(420px, 90vw); }
+  .gifts { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 6px; min-height: 70px; }
+  .gift {
+    width: 64px; height: 64px; border: none; border-radius: 10px; cursor: pointer;
+    font-size: 2rem; background: linear-gradient(145deg, #7a1f2b, #a52a3a);
+    box-shadow: 0 6px 18px rgba(0,0,0,.45); transition: transform .2s;
+  }
+  .gift:hover { transform: translateY(-4px) rotate(-2deg); }
+  .gift .from { display: block; font-size: .62rem; color: #ffe9b0; font-family: inherit; margin-top: 2px; }
+  .empty { color: #9db8a6; font-style: italic; padding: 20px 0; }
+  form {
+    margin: 36px auto 0; max-width: 460px; background: #ffffff10; border: 1px solid #ffffff22;
+    border-radius: 16px; padding: 22px; backdrop-filter: blur(6px); text-align: left;
+  }
+  form h2 { color: #f6c453; font-size: 1.25rem; margin-bottom: 14px; text-align: center; }
+  label { display: block; font-size: .9rem; color: #d8cdb4; margin: 12px 0 5px; }
+  input, textarea {
+    width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid #ffffff33;
+    background: #05120ccc; color: #f3ead8; font-family: inherit; font-size: 1rem;
+  }
+  textarea { min-height: 84px; resize: vertical; }
+  button.submit {
+    width: 100%; margin-top: 18px; padding: 13px; border: none; border-radius: 10px; cursor: pointer;
+    background: linear-gradient(145deg, #b8860b, #f6c453); color: #241a02; font-size: 1.05rem; font-weight: bold;
+  }
+  .note { margin-top: 14px; font-size: .85rem; color: #9db8a6; text-align: center; }
+  dialog {
+    border: none; border-radius: 18px; padding: 30px; max-width: 400px; width: 90vw; margin: auto;
+    background: #fff8e7; color: #3a2a12; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.6);
+  }
+  dialog::backdrop { background: rgba(0,0,0,.65); }
+  dialog .big { font-size: 3rem; }
+  dialog h3 { margin: 10px 0; }
+  dialog p { line-height: 1.55; white-space: pre-wrap; }
+  dialog button { margin-top: 18px; padding: 10px 26px; border: none; border-radius: 999px; background: #7a1f2b; color: #fff; cursor: pointer; font-size: 1rem; }
+  footer { margin-top: 44px; color: #7d9687; font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<main>
+  <h1>🎄 Christmas Special</h1>
+  <p class="sub">Let your friends fill your tree.<br>They leave gifts with a message inside — you open them on December 25th.</p>
+  <div class="countdown" id="countdown"></div>
+
+  <div class="tree-wrap">
+    <svg viewBox="0 0 300 340" role="img" aria-label="Christmas tree">
+      <polygon points="150,10 205,110 95,110" fill="#1e6b45"/>
+      <polygon points="150,70 225,185 75,185" fill="#185c3a"/>
+      <polygon points="150,140 245,270 55,270" fill="#124c30"/>
+      <rect x="136" y="270" width="28" height="34" rx="4" fill="#6b4423"/>
+      <text x="150" y="38" text-anchor="middle" font-size="30">⭐</text>
+      <g font-size="15">
+        <text x="128" y="105">🔴</text><text x="168" y="95">🟡</text>
+        <text x="105" y="165">🟡</text><text x="150" y="150">🔴</text><text x="192" y="168">🔵</text>
+        <text x="88" y="235">🔵</text><text x="135" y="222">🟡</text><text x="182" y="238">🔴</text><text x="215" y="215">🟡</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="gifts" id="gifts"></div>
+
+  <form id="giftForm">
+    <h2>Leave a gift 🎁</h2>
+    <label for="from">Your name</label>
+    <input id="from" maxlength="40" required placeholder="Who is this from?">
+    <label for="msg">Message inside</label>
+    <textarea id="msg" maxlength="500" required placeholder="Write something they will open on Christmas morning..."></textarea>
+    <button class="submit" type="submit">Place it under the tree</button>
+    <p class="note">Gifts stay sealed until December 25th.</p>
+  </form>
+
+  <footer>Built with ❤️ — Christmas Special</footer>
+</main>
+
+<dialog id="giftDialog">
+  <div class="big" id="dlgIcon">🎁</div>
+  <h3 id="dlgTitle"></h3>
+  <p id="dlgBody"></p>
+  <button id="dlgClose">Close</button>
+</dialog>
+
+<script>
+  const KEY = 'christmas-special-gifts';
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+  const save = g => localStorage.setItem(KEY, JSON.stringify(g));
+
+  function unlockDate() {
+    const now = new Date();
+    let d = new Date(now.getFullYear(), 11, 25);
+    if (now > new Date(now.getFullYear(), 11, 26)) d = new Date(now.getFullYear() + 1, 11, 25);
+    return d;
+  }
+  const isOpen = () => new Date() >= unlockDate();
+
+  function tick() {
+    const el = document.getElementById('countdown');
+    if (isOpen()) { el.textContent = '🎉 It is Christmas — gifts are open!'; return; }
+    const ms = unlockDate() - new Date();
+    const days = Math.floor(ms / 864e5), hrs = Math.floor(ms / 36e5) % 24,
+          min = Math.floor(ms / 6e4) % 60, sec = Math.floor(ms / 1e3) % 60;
+    el.textContent = `⏳ Opens in ${days}d ${hrs}h ${min}m ${sec}s`;
+  }
+  setInterval(tick, 1000); tick();
+
+  const icons = ['🎁','🎀','🧦','🔔','🕯️','🍬'];
+  function render() {
+    const wrap = document.getElementById('gifts');
+    const gifts = load();
+    wrap.innerHTML = '';
+    if (!gifts.length) { wrap.innerHTML = '<p class="empty">No gifts yet — be the first to leave one.</p>'; return; }
+    gifts.forEach((g, i) => {
+      const b = document.createElement('button');
+      b.className = 'gift';
+      b.innerHTML = `${icons[i % icons.length]}<span class="from">${g.from.replace(/</g,'&lt;')}</span>`;
+      b.onclick = () => openGift(g);
+      wrap.appendChild(b);
+    });
+  }
+
+  const dlg = document.getElementById('giftDialog');
+  function openGift(g) {
+    document.getElementById('dlgIcon').textContent = isOpen() ? '💌' : '🔒';
+    document.getElementById('dlgTitle').textContent = isOpen() ? `From ${g.from}` : 'Sealed until Christmas';
+    document.getElementById('dlgBody').textContent = isOpen()
+      ? g.msg
+      : `${g.from} left you something. Come back on December 25th to open it.`;
+    dlg.showModal();
+  }
+  document.getElementById('dlgClose').onclick = () => dlg.close();
+
+  document.getElementById('giftForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const from = document.getElementById('from').value.trim();
+    const msg = document.getElementById('msg').value.trim();
+    if (!from || !msg) return;
+    const gifts = load(); gifts.push({ from, msg, at: Date.now() }); save(gifts);
+    e.target.reset(); render();
+    document.getElementById('gifts').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  const snow = document.getElementById('snow');
+  for (let i = 0; i < 70; i++) {
+    const f = document.createElement('span');
+    f.className = 'flake'; f.textContent = '❄';
+    f.style.left = Math.random() * 100 + 'vw';
+    f.style.fontSize = (8 + Math.random() * 14) + 'px';
+    f.style.animationDuration = (6 + Math.random() * 9) + 's';
+    f.style.animationDelay = (-Math.random() * 12) + 's';
+    snow.appendChild(f);
+  }
+  render();
+</script>
+</body>
+</html>
